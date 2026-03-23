@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="appHtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetingRoom</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+<link rel="icon" type="image/jpeg" href="WhatsApp Image 2026-03-14 at 5.32.19 PM.jpeg">
+
+    <style>
+        :root {
+            --primary: #4361ee; --bg-body: #f8f9fc; --card-bg: #ffffff;
+            --text-main: #2b3674; --text-muted: #a3aed0; --border: #e0e5f2;
+            --danger: #ff4d4d; --success: #05cd99;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body.dark-mode {
+            --bg-body: #0b1437; --card-bg: #111c44; --text-main: #ffffff;
+            --text-muted: #8f9bba; --border: #1b254b;
+        }
+        * { box-sizing: border-box; margin: 30; padding: 30; outline:inherit;  }
+        body {
+
+            font-family: 'Cairo', sans-serif; background-color: var(--bg-body);
+            color: var(--text-main); display: flex; justify-content: center;
+            align-items: center; min-height: 100vh; transition: var(--transition); padding: 20px;
+        }
+        .app-shell {
+            background: var(--card-bg); width: min(95%, 1000px); min-height: 700px;
+            padding: 35px; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            position: relative; border: 1px solid var(--border);
+        }
+        .header-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 40px; padding-bottom: 15px; border-bottom: 1px solid var(--border);
+        }
+        .user-section { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 5px 12px; border-radius: 10px; transition: 0.3s; }
+        .user-section:hover { background: rgba(67, 97, 238, 0.1); }
+        .user-section span { font-weight: 800; font-size: 16px; color: var(--primary); }
+        .user-section i { font-size: 28px; color: var(--primary); }
+
+        .tools-section { display: flex; gap: 10px; }
+        .icon-btn {
+            background: var(--bg-body); width: 42px; height: 42px; border-radius: 10px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: var(--transition); color: var(--text-main); border: 1px solid var(--border);
+        }
+        .icon-btn:hover { background: var(--primary); color: red; transform: translateY(-2px); }
+        .icon-btn span { font-size: 8px; font-weight: 800; margin-top: 2px; }
+
+        .page { display: none; animation: slideUp 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .module-card {
+            background: var(--card-bg); border: 1px solid var(--border); padding: 25px 10px;
+            border-radius: 18px; text-align: center; cursor: pointer; transition: var(--transition);
+        }
+        .module-card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(67,97,238,0.1); }
+        .module-card i { font-size: 35px; color: var(--primary); margin-bottom: 12px; }
+        .module-card p { font-weight: 800; font-size: 12px; }
+
+        .back-btn {
+            border: 1px solid var(--border); background: var(--bg-body); color: var(--primary);
+            padding: 8px 18px; border-radius: 10px; cursor: pointer; font-weight: 800; margin-bottom: 20px;
+        }
+
+        .form-layout { display: grid; gap: 15px; max-width: 650px; margin: 0 auto; }
+        .field-group label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+        .field-group input, .field-group textarea, .field-group select {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid var(--border);
+            background: var(--bg-body); color: var(--text-main); font-family: 'Cairo';
+        }
+        .yellow-text{
+         color: yellow;
+        }
+        .btn-confirm {
+            background: var(--primary); color: white; border: none; padding: 14px;
+            border-radius: 10px; font-weight: 800; cursor: pointer; width: 100%; transition: 0.3s;
+        }
+        .btn-confirm:hover { filter: brightness(1.1); }
+
+        .list-item {
+            background: var(--bg-body); padding: 15px; border-radius: 15px;
+            border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+        }
+        .item-info b { color: var(--primary); font-size: 15px; }
+        .item-info p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        
+        .actions-group { display: flex; gap: 8px; }
+        .action-btn { background: var(--success); color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; }
+        .edit-btn { background: #ffb020; color: white; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+        .delete-btn { background: red;color: white; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .delete-btn:hover { filter: brightness(1.2); }
+
+        @media print {
+            body * { visibility: hidden; }
+            #attendanceList, #attendanceList * { visibility: visible; }
+            .delete-btn { display: none !important; }
+            #attendanceList { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <header class="header-nav">
+            <div class="user-section" onclick="editUserName()">
+                <i class="fas fa-circle-user"></i>
+                <span id="userNameDisplay">اسم المستخدم</span>
+            </div>
+            <div class="tools-section">
+                <div class="icon-btn" onclick="toggleLang()"><i class="fas fa-language"></i><span id="langBtn">EN</span></div>
+                <div class="icon-btn" onclick="toggleTheme()"><i class="fas fa-moon"></i><span id="themeBtn">المظهر</span></div>
+            </div>
+        </header>
+
+        <main id="homePage" class="page active">
+            <div style="text-align:center; margin-bottom:35px;">
+                <h1>Meetings<span class="yellow-text">Room</span></h1>
+                <p>welcome to meetings room</p>
+            </div>
+            <div class="grid-container">
+                <div class="module-card" onclick="openCreatePage()"><i class="fas fa-calendar-plus"></i><p data-tr="c1">جدولة اجتماع</p></div>
+                <div class="module-card" onclick="switchPage('archivePage')"><i class="fas fa-clock-rotate-left"></i><p data-tr="c2">الأرشيف</p></div>
+                <div class="module-card" onclick="switchPage('attendancePage')"><i class="fas fa-users-viewfinder"></i><p data-tr="c3">تسجيل الحضور</p></div>
+                <div class="module-card" onclick="switchPage('docsPage')"><i class="fas fa-file-invoice"></i><p data-tr="c4">المستندات</p></div>
+            </div>
+        </main>
+
+        <section id="createPage" class="page">
+            <button class="back-btn" onclick="switchPage('homePage')" data-tr="backBtn">رجوع</button>
+            <div class="form-layout">
+                <input type="hidden" id="editId">
+                <div class="field-group"><label data-tr="lblMTitle">عنوان الاجتماع</label><input type="text" id="mTitle"></div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <div class="field-group"><label data-tr="lblMDate">التاريخ</label><input type="date" id="mDate"></div>
+                    <div class="field-group"><label data-tr="lblMTime">الوقت</label><input type="time" id="mTime"></div>
+                </div>
+                <div class="field-group"><label data-tr="lblMAgenda">الأجندة</label><textarea id="mAgenda" rows="3"></textarea></div>
+                <button class="btn-confirm" onclick="saveMeeting()" id="btnSave" data-tr="btnSave">حفظ</button>
+            </div>
+        </section>
+
+        <section id="archivePage" class="page">
+            <button class="back-btn" onclick="switchPage('homePage')" data-tr="backHome">الرئيسية</button>
+            <div id="archiveList"></div>
+        </section>
+
+        <section id="attendancePage" class="page">
+            <button class="back-btn" onclick="switchPage('homePage')" data-tr="backHome">الرئيسية</button>
+            <div class="form-layout" style="margin-bottom:20px;">
+                <div class="field-group"><label data-tr="lblSelectM">اختر الاجتماع</label><select id="attMeetingSelect"></select></div>
+                <div class="field-group"><label data-tr="lblClientName">اسم العميل</label><input type="text" id="attClientName"></div>
+                <button class="btn-confirm" onclick="markAttendance()" data-tr="btnAtt">تسجيل الحضور</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 data-tr="attTitle">قائمة الحضور</h3>
+                <button class="action-btn" onclick="window.print()" style="background:var(--primary)"><i class="fas fa-print"></i> <span data-tr="btnPrint">طباعة التقرير</span></button>
+            </div>
+            <div id="attendanceList"></div>
+        </section>
+
+        <section id="docsPage" class="page">
+            <button class="back-btn" onclick="switchPage('homePage')" data-tr="backHome">الرئيسية</button>
+            <div class="form-layout" style="margin-bottom:20px; border:2px dashed var(--border); padding:15px; border-radius:15px;">
+                <input type="text" id="docName" placeholder="اسم الملف">
+                <input type="file" id="docFile">
+                <button class="btn-confirm" onclick="uploadDoc()" data-tr="btnUpload">رفع الملف</button>
+            </div>
+            <div id="docsList"></div>
+        </section>
+    </div>
+
+    <script>
+    
+        const translations = {
+            ar: {
+                mainTitle: "ميتينج هب برو", mainSub: "نظام إدارة الاجتماعات المتكامل",
+                c1: "جدولة اجتماع", c2: "الأرشيف", c3: "تسجيل الحضور", c4: "المستندات",
+                backBtn: "رجوع", backHome: "الرئيسية", lblMTitle: "عنوان الاجتماع",
+                lblMDate: "التاريخ", lblMTime: "الوقت", lblMAgenda: "الأجندة",
+                btnSave: "حفظ", lblSelectM: "اختر الاجتماع", lblClientName: "اسم العميل",
+                btnAtt: "تسجيل الحضور", attTitle: "قائمة الحضور", btnPrint: "طباعة التقرير",
+                btnUpload: "رفع الملف", themeBtn: "المظهر"
+            },
+            en: {
+                mainTitle: "Meeting Hub Pro", mainSub: "Integrated Meeting Management",
+                c1: "Schedule", c2: "Archive", c3: "Attendance", c4: "Docs",
+                backBtn: "Back", backHome: "Home", lblMTitle: "Title",
+                lblMDate: "Date", lblMTime: "Time", lblMAgenda: "Agenda",
+                btnSave: "Save", lblSelectM: "Meeting", lblClientName: "Name",
+                btnAtt: "Submit", attTitle: "Attendance List", btnPrint: "Print Report",
+                btnUpload: "Upload", themeBtn: "Theme"
+            }
+        };
+
+        let currentLang = 'ar';
+        let meetings = JSON.parse(localStorage.getItem('meetings') || '[]');
+        let docs = JSON.parse(localStorage.getItem('docs') || '[]');
+        let attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+
+        function toggleLang() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const tr = translations[currentLang];
+            const html = document.getElementById('appHtml');
+            html.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'EN' : 'AR';
+            document.getElementById('themeBtn').innerText = tr.themeBtn;
+            document.querySelectorAll('[data-tr]').forEach(el => {
+                const key = el.getAttribute('data-tr');
+                if (tr[key]) el.innerText = tr[key];
+            });
+            if (document.getElementById('docName')) document.getElementById('docName').placeholder = currentLang === 'ar' ? "اسم الملف" : "File Name";
+        }
+
+        function editUserName() {
+            let n = prompt(currentLang === 'ar' ? "الاسم الجديد:" : "New Name:", document.getElementById('userNameDisplay').innerText);
+            if(n) { document.getElementById('userNameDisplay').innerText = n; localStorage.setItem('delta_user', n); }
+        }
+
+        function switchPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'archivePage') loadArchive();
+            if(id === 'docsPage') loadDocs();
+            if(id === 'attendancePage') loadAttendanceSystem();
+        }
+
+        function saveMeeting() {
+            const id = document.getElementById('editId').value;
+            const title = document.getElementById('mTitle').value;
+            const date = document.getElementById('mDate').value;
+            const time = document.getElementById('mTime').value;
+            const agenda = document.getElementById('mAgenda').value;
+            if(!title || !date) return alert("Error");
+
+            if(id) {
+                let idx = meetings.findIndex(x => x.id == id);
+                meetings[idx] = { id: Number(id), title, date, time, agenda };
+            } else {
+                meetings.push({ id: Date.now(), title, date, time, agenda });
+            }
+            localStorage.setItem('meetings', JSON.stringify(meetings));
+            switchPage('archivePage');
+        }
+
+        function loadArchive() {
+            const list = document.getElementById('archiveList');
+            list.innerHTML = meetings.map(m => `
+                <div class="list-item">
+                    <div class="item-info"><b>${m.title}</b><p>${m.date} | ${m.time}</p></div>
+                    <div class="actions-group">
+                        <button class="edit-btn" onclick="openCreatePage(${m.id})"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn" onclick="deleteMeeting(${m.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteMeeting(id) {
+            if(confirm(currentLang === 'ar' ? "حذف؟" : "Delete?")) {
+                meetings = meetings.filter(m => m.id !== id);
+                localStorage.setItem('meetings', JSON.stringify(meetings));
+                loadArchive();
+            }
+        }
+
+        function openCreatePage(editId = null) {
+            switchPage('createPage');
+            if(editId) {
+                let m = meetings.find(x => x.id == editId);
+                document.getElementById('editId').value = editId;
+                document.getElementById('mTitle').value = m.title;
+                document.getElementById('mDate').value = m.date;
+                document.getElementById('mTime').value = m.time;
+                document.getElementById('mAgenda').value = m.agenda;
+            } else {
+                document.getElementById('editId').value = "";
+                document.getElementById('mTitle').value = ""; document.getElementById('mAgenda').value = "";
+            }
+        }
+
+        function loadAttendanceSystem() {
+            document.getElementById('attMeetingSelect').innerHTML = meetings.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+            renderAttendanceList();
+        }
+
+        function markAttendance() {
+            const mId = document.getElementById('attMeetingSelect').value;
+            const name = document.getElementById('attClientName').value;
+            if(!name) return alert("!");
+            attendance.push({ id: Date.now(), mId, name, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            document.getElementById('attClientName').value = "";
+            renderAttendanceList();
+        }
+
+        function deleteAttendance(id) {
+            if(confirm(currentLang === 'ar' ? "حذف هذا الاسم من القائمة؟" : "Remove this person?")) {
+                attendance = attendance.filter(a => a.id !== id);
+                localStorage.setItem('attendance', JSON.stringify(attendance));
+                renderAttendanceList();
+            }
+        }
+
+        function renderAttendanceList() {
+            const list = document.getElementById('attendanceList');
+            list.innerHTML = attendance.map(a => {
+                const meet = meetings.find(m => m.id == a.mId);
+                return `
+                    <div class="list-item">
+                        <div class="item-info">
+                            <b>${a.name}</b>
+                            <p>${currentLang === 'ar' ? 'حضر اجتماع' : 'Attended'}: ${meet ? meet.title : '???'}</p>
+                        </div>
+                        <div class="actions-group">
+                            <small>${a.time}</small>
+                            <button class="delete-btn" onclick="deleteAttendance(${a.id})" style="width:28px; height:28px; margin-right:10px;">
+                                <i class="fas fa-trash" style="font-size:12px;"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            }).reverse().join('');
+        }
+
+        function uploadDoc() {
+            const name = document.getElementById('docName').value;
+            const fInput = document.getElementById('docFile');
+            if(!name || !fInput.files[0]) return alert("!");
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                docs.push({ id: Date.now(), name, date: new Date().toLocaleDateString(), data: e.target.result });
+                localStorage.setItem('docs', JSON.stringify(docs));
+                document.getElementById('docName').value = "";
+                loadDocs();
+            };
+            reader.readAsDataURL(fInput.files[0]);
+        }
+
+        function loadDocs() {
+            const list = document.getElementById('docsList');
+            list.innerHTML = docs.map(d => `
+                <div class="list-item">
+                    <div class="item-info"><b>${d.name}</b><p>${d.date}</p></div>
+                    <div class="actions-group">
+                        <button class="action-btn" onclick="openDoc('${d.id}')">${currentLang === 'ar' ? 'فتح' : 'Open'}</button>
+                        <button class="delete-btn" onclick="deleteDoc(${d.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openDoc(id) {
+            const doc = docs.find(d => d.id == id);
+            const win = window.open();
+            win.document.write(`<iframe src="${doc.data}" frameborder="0" style="width:100%; height:100%;"></iframe>`);
+        }
+
+        function deleteDoc(id) {
+            if(confirm("?")) { docs = docs.filter(d => d.id !== id); localStorage.setItem('docs', JSON.stringify(docs)); loadDocs(); }
+        }
+
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+
+        window.onload = () => {
+            if(localStorage.getItem('delta_user')) document.getElementById('userNameDisplay').innerText = localStorage.getItem('delta_user');
+            currentLang = 'en'; toggleLang(); 
+        }
+    </script>
+</body>
+</html>
